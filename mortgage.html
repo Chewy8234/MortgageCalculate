@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basic Mortgage Calculator</title>
+  <link rel="stylesheet" href="Mortgage.css">
+</head>
+<body>
+
+  <div class="calculator-card">
+    <h2>Mortgage Calculator</h2>
+
+    <div class="input-group">
+      <label for="principal">Loan Amount ($)</label>
+      <input type="number" id="principal" placeholder="e.g., 300000" min="1" required>
+    </div>
+
+    <div class="input-group">
+      <label for="rate">Annual Interest Rate (%)</label>
+      <input type="number" id="rate" placeholder="e.g., 6.5" step="0.01" min="0" required>
+    </div>
+
+    <div class="input-group">
+      <label for="years">Loan Term (Years)</label>
+      <input type="number" id="years" placeholder="e.g., 30" min="1" required>
+    </div>
+
+    <button onclick="handleCalculate()">Calculate Payment</button>
+
+    <div id="result" class="result-box"></div>
+  </div>
+
+  <!-- Load the math first so calculateMortgage() exists before the handler uses it -->
+  <script src="Mortgage.js"></script>
+  <script>
+    // Runs when the button is clicked: reads the form, calls
+    // calculateMortgage() from Mortgage.js, and shows the result
+    function handleCalculate() {
+      // Input values come in as text, so convert them to numbers
+      const principal = parseFloat(document.getElementById("principal").value);
+      const annualRate = parseFloat(document.getElementById("rate").value);
+      const years = parseInt(document.getElementById("years").value);
+      const resultBox = document.getElementById("result");
+
+      // Catch empty fields and negative rates before calculating
+      if (isNaN(principal) || isNaN(annualRate) || isNaN(years) || annualRate < 0) {
+        resultBox.innerText = "Please enter valid positive numbers.";
+        return;
+      }
+
+      const result = calculateMortgage({ principal, annualRate, years });
+
+      // calculateMortgage() returns null for a zero or negative amount or term
+      if (result === null) {
+        resultBox.innerText = "Please enter valid positive numbers.";
+        return;
+      }
+
+      // Show each value rounded to cents, one per line
+      resultBox.innerText =
+        `Monthly Payment: $${result.monthlyPayment.toFixed(2)}\n` +
+        `Total Paid: $${result.totalPayment.toFixed(2)}\n` +
+        `Total Interest: $${result.totalInterest.toFixed(2)}`;
+    }
+  </script>
+
+</body>
+</html>
